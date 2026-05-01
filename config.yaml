@@ -1,0 +1,68 @@
+# Vol-Arbitrage Engine — runtime config
+
+universe:
+  # Curated liquid subset of the S&P 500. Override with a path to a CSV of tickers
+  # (one per line, column "ticker") for a custom universe.
+  source: builtin
+  tickers:
+    - AAPL
+    - MSFT
+    - NVDA
+    - AMZN
+    - META
+    - GOOGL
+    - TSLA
+    - AMD
+    - NFLX
+    - JPM
+    - XOM
+    - WMT
+    - SPY
+    - QQQ
+    - IWM
+
+# Realised vol
+rv:
+  estimator: close_to_close   # close_to_close | yang_zhang
+  window_days: 20
+  trading_days_per_year: 252
+
+# Implied vol
+iv:
+  tenor_days: 30              # target days-to-expiry for the straddle
+  tenor_tolerance_days: 7     # accept any expiry within ± this many days of target
+  risk_free_rate: 0.045
+
+# VolScore ranking
+volscore:
+  zscore_window: 252          # per-name time-series z-score window
+  top_decile: 0.10            # fraction of universe to short
+  min_volscore: 0.02          # absolute IV-RV floor (2 vol points) before considering
+
+# Filters
+filters:
+  min_avg_volume: 1_000_000   # underlying ADV
+  earnings_blackout_days: 7   # skip names with earnings within N days
+
+# Position sizing
+position:
+  notional_per_trade_usd: 100_000
+  max_concurrent_positions: 20
+  hard_stop_multiple: 2.0     # close at 2x premium received against us
+
+# Hedging
+hedge:
+  rebalance: daily
+  delta_band: 0.05            # rebalance only if |portfolio_delta| > band
+
+# Execution costs
+costs:
+  option_bid_ask_bps: 25
+  underlying_bid_ask_bps: 2
+  commission_per_contract: 0.65
+
+# Backtest
+backtest:
+  start: "2024-01-01"
+  end: "2026-01-01"
+  initial_capital: 1_000_000
